@@ -80,4 +80,5 @@ check_script() {
 
 ### Custom aliases ###
 alias fj='fj --host git.gelbphoenix.de'
+alias cb='fj --host codeberg.org'
 alias neowofetch='fastfetch'
