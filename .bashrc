@@ -92,3 +92,6 @@ if [ -d /usr/local/cuda ]; then
 	export LD_LIBRARY_PATH="/usr/local/cuda/lib64"
 fi
 
+if [ -d /home/phoenix/.var/app/com.bitwarden.desktop ]; then
+	export SSH_AUTH_SOCK=/home/phoenix/.var/app/com.bitwarden.desktop/data/.bitwarden-ssh-agent.sock
+fi
