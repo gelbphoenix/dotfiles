@@ -1,44 +1,52 @@
 ### Aliases ###
-# clear #
+# helper commands #
+has_cmd() {
+	command -v "$1" >/dev/null 2>&1
+}
+
+### clear ###
 alias cls='clear'
 alias acls='history -c; clear'
 
-# list #
+### list ###
 alias list='ls -lACF'
 
-# home directory #
+### home directory ###
 alias ~='cd $HOME'
 
-# better system commands #
-if [ "$(lsb_release -si)" = "Debian" ]; then
-	if command -v nala >/dev/null; then
-		alias apt='sudo nala'
-	else
-		alias apt='sudo apt'
-		alias apt-update='apt update && apt upgrade'
+### better system commands ###
+if [ -r /etc/os-release ]; then
+	. /etc/os-release
+	if [[ $ID =~ ^(debian|ubuntu)$ ]]; then
+		if has_cmd nala; then
+			alias apt='sudo nala'
+		else
+			alias apt='sudo apt'
+			alias apt-update='apt update && apt upgrade'
+		fi
+	elif [[ $ID == fedora ]]; then
+		alias dnf='sudo dnf'
 	fi
-elif [ "$(lsb_release -si)" = "Fedora" ]; then
-	alias dnf='sudo dnf'
 fi
 
 alias mkdir='mkdir -pv'
 alias rmdir='rm -rdv'
 alias ping='ping -c 5'
 
-if command -v rg >/dev/null; then
+if has_cmd rg; then
 	alias grep='rg'
 fi
 
-if command -v pwgen >/dev/null; then
+if has_cmd pwgen; then
 	alias pwgen_sec="pwgen -cnysB1 20"
 fi
 
-# confirmations #
+### confirmations ###
 alias mv='mv -i'
 alias cp='cp -i'
 alias rm='rm -I'
 
-# script commands #
+### script commands ###
 alias start_frontcam='/bin/sh ~/.local/bin/front_cam.sh'
 alias start_backcam='/bin/sh ~/.local/bin/back_cam.sh'
 
@@ -48,28 +56,32 @@ up () {
 	local limit="$1"
 
 	# Default to limit of 1
-	if [ -z "$limit" ] || [ "$limit" -le 0 ]; then
+	if ! [[ $limit =~ ^[1-9][0-9]*$ ]]; then
 		limit=1
 	fi
 
 	for ((i=1;i<=limit;i++)); do
 		d="../$d"
+
+		if [[ "$(realpath -m "$d" 2>/dev/null)" == "/" ]]; then
+			break
+		fi
 	done
 
 	# perform cd. Show error if cd fails
 	if ! cd "$d"; then
-		echo "Kann nicht $limit Verzeichnisse hochgehen.";
+		echo "Unable to go up $limit directories." >&2
 	fi
 }
 
 check_script() {
     local url="$1"
 
-    if command -v vim >/dev/null; then
+    if has_cmd vim; then
         vim <(curl -fsSL "$url")
-    elif command -v nano >/dev/null; then
+    elif has_cmd nano; then
         nano <(curl -fsSL "$url")
-    elif command -v less >/dev/null; then
+    elif has_cmd less; then
         less <(curl -fsSL "$url")
     else
         echo "Cannot check script" >&2
@@ -81,3 +93,6 @@ check_script() {
 ### Custom aliases ###
 alias fj='fj --host git.gelbphoenix.de'
 alias neowofetch='fastfetch'
+
+# Unset helper commands #
+unset -f has_cmd
