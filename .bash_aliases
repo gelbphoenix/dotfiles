@@ -93,6 +93,3 @@ check_script() {
 ### Custom aliases ###
 alias fj='fj --host git.gelbphoenix.de'
 alias neowofetch='fastfetch'
-
-# Unset helper commands #
-unset -f has_cmd
